@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Reports — Rentora{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="dash-header" style="padding-top:36px;">
+    <h1>Reported Listings</h1>
+    <p>{{ reports|length }} reports submitted by seekers.</p>
+  </div>
+
+  {% if reports %}
+    <table class="listing-table">
+      <thead>
+        <tr>
+          <th>Property</th>
+          <th>Reporter</th>
+          <th>Reason</th>
+          <th>Details</th>
+          <th>Status</th>
+          <th>Date</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for report in reports %}
+          <tr>
+            <td>
+              {% if report.property %}
+                <a href="{{ url_for('main.property_detail', property_id=report.property_id) }}">{{ report.property.title }}</a>
+              {% else %}
+                <span class="small-muted">Deleted listing</span>
+              {% endif %}
+            </td>
+            <td>{{ report.reporter.full_name }}</td>
+            <td>{{ report.reason }}</td>
+            <td class="small-muted">{{ report.details or '—' }}</td>
+            <td>
+              <span class="badge {{ 'badge-available' if report.status == 'Reviewed' else ('badge-suspended' if report.status == 'Open' else 'badge-rented') }}">{{ report.status }}</span>
+            </td>
+            <td class="small-muted">{{ report.created_at.strftime('%d %b %Y') }}</td>
+            <td>
+              <form method="POST" action="{{ url_for('admin.update_report_status', report_id=report.id) }}" class="row-actions">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <select name="status" onchange="this.form.submit()" style="padding:6px 10px; border-radius:8px; border:1.5px solid var(--line); font-size:0.82rem;">
+                  <option value="Open" {{ 'selected' if report.status == 'Open' else '' }}>Open</option>
+                  <option value="Reviewed" {{ 'selected' if report.status == 'Reviewed' else '' }}>Reviewed</option>
+                  <option value="Dismissed" {{ 'selected' if report.status == 'Dismissed' else '' }}>Dismissed</option>
+                </select>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <div class="empty-state"><h3>No reports yet</h3><p>Reported listings will appear here for review.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

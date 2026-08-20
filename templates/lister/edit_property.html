@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Edit Property — Rentora{% endblock %}
+
+{% block content %}
+<div class="form-page wide">
+  <div class="form-card">
+    <h1>Edit Property</h1>
+    <p class="lead">Update your listing details, photos, or video.</p>
+
+    <form method="POST" action="{{ url_for('lister.edit_property', property_id=property.id) }}" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-group">
+        <label for="title">Property title</label>
+        <input type="text" id="title" name="title" value="{{ property.title }}" required>
+      </div>
+
+      <div class="form-group">
+        <label for="description">Description</label>
+        <textarea id="description" name="description" required>{{ property.description }}</textarea>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="property_type">Property type</label>
+          <select id="property_type" name="property_type" required>
+            {% for type in property_types %}
+              <option value="{{ type }}" {{ 'selected' if property.property_type == type else '' }}>{{ type }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="location">Location</label>
+          <input type="text" id="location" name="location" value="{{ property.location }}" required>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="price">Price (₦ / year)</label>
+          <input type="number" id="price" name="price" value="{{ property.price | int }}" min="1" step="1" required>
+        </div>
+        <div class="form-group"></div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="bedrooms">Bedrooms</label>
+          <input type="number" id="bedrooms" name="bedrooms" value="{{ property.bedrooms }}" min="0" required>
+        </div>
+        <div class="form-group">
+          <label for="bathrooms">Bathrooms</label>
+          <input type="number" id="bathrooms" name="bathrooms" value="{{ property.bathrooms }}" min="0" required>
+        </div>
+      </div>
+
+      {% if property.images %}
+        <div class="form-group">
+          <label>Existing images (check to remove)</label>
+          <div class="preview-grid">
+            {% for image in property.images %}
+              <div class="preview-thumb existing-image-item">
+                <img src="{{ image.image_url if image.image_url.startswith('http') else url_for('static', filename=image.image_url) }}" alt="Property image">
+                <label>
+                  <input type="checkbox" name="remove_images" value="{{ image.id }}">
+                  Remove
+                </label>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+
+      <div class="form-group">
+        <label>Add more images (optional)</label>
+        <label class="upload-drop" for="imagesInput">
+          <input type="file" id="imagesInput" name="images" accept=".jpg,.jpeg,.png,.webp" multiple>
+          <p><strong>Click to upload images</strong><br>JPG, PNG or WEBP</p>
+        </label>
+        <div class="preview-grid" id="previewGrid"></div>
+      </div>
+
+      <div class="form-group">
+        <label>Replace video (optional)</label>
+        {% if property.videos %}
+          <p class="form-hint">Current video will be replaced if you upload a new one.</p>
+        {% endif %}
+        <label class="upload-drop" for="videoInput">
+          <input type="file" id="videoInput" name="video" accept=".mp4,.webm">
+          <p><strong>Click to upload a video</strong><br>MP4 or WEBM</p>
+        </label>
+        <p class="form-hint" id="videoFileName">No video selected</p>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">Save Changes</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

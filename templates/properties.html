@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% from "_property_card.html" import property_card %}
+
+{% block title %}Browse Properties — Rentora{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top:36px;">
+
+  <div class="dash-header" style="padding-top:0;">
+    <h1>Browse Properties</h1>
+    <p>Search and filter available rentals across Nigeria.</p>
+  </div>
+
+  <form class="filter-bar" method="GET" action="{{ url_for('main.properties') }}">
+    <div class="search-grid">
+      <div class="field">
+        <label for="location">Location</label>
+        <input type="text" id="location" name="location" value="{{ filters.get('location', '') }}" placeholder="e.g. Uyo, Lekki">
+      </div>
+      <div class="field">
+        <label for="min_price">Min price</label>
+        <input type="number" id="min_price" name="min_price" value="{{ filters.get('min_price', '') }}" min="0">
+      </div>
+      <div class="field">
+        <label for="max_price">Max price</label>
+        <input type="number" id="max_price" name="max_price" value="{{ filters.get('max_price', '') }}" min="0">
+      </div>
+      <div class="field">
+        <label for="property_type">Type</label>
+        <select id="property_type" name="property_type">
+          <option value="">Any type</option>
+          {% for type in property_types %}
+            <option value="{{ type }}" {{ 'selected' if filters.get('property_type') == type else '' }}>{{ type }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary">Search</button>
+    </div>
+
+    <div class="form-row" style="margin-top:16px; align-items:end;">
+      <div class="field">
+        <label for="bedrooms">Min bedrooms</label>
+        <input type="number" id="bedrooms" name="bedrooms" value="{{ filters.get('bedrooms', '') }}" min="0">
+      </div>
+      <div class="field">
+        <label for="bathrooms">Min bathrooms</label>
+        <input type="number" id="bathrooms" name="bathrooms" value="{{ filters.get('bathrooms', '') }}" min="0">
+      </div>
+    </div>
+
+    <div style="margin-top:16px; display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+      <label style="display:flex; align-items:center; gap:8px; font-size:0.88rem; color:var(--ink-soft);">
+        <input type="checkbox" name="show_all" value="1" {{ 'checked' if filters.get('show_all') else '' }} style="width:auto;">
+        Include rented properties
+      </label>
+      <button type="button" id="clearFilters" class="btn btn-ghost btn-sm" data-href="{{ url_for('main.properties') }}">Clear filters</button>
+    </div>
+  </form>
+
+  <p class="results-count">{{ count }} propert{{ 'y' if count == 1 else 'ies' }} found</p>
+
+  {% if properties %}
+    <div class="property-grid">
+      {% for property in properties %}
+        {{ property_card(property, favorite_ids) }}
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <h3>No properties found</h3>
+      <p>Try adjusting your search filters.</p>
+      <a href="{{ url_for('main.properties') }}" class="btn btn-outline">Clear filters</a>
+    </div>
+  {% endif %}
+
+</div>
+{% endblock %}

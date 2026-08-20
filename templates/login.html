@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Log in — Rentora{% endblock %}
+
+{% block content %}
+<div class="form-page">
+  <div class="form-card">
+    <h1>Welcome back</h1>
+    <p class="lead">Log in to your Rentora account.</p>
+
+    <form method="POST" action="{{ url_for('auth.login') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" value="{{ email }}" required autofocus>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" required>
+      </div>
+
+      <label style="display:flex; align-items:center; gap:8px; font-size:0.88rem; color:var(--ink-soft); margin-bottom:20px;">
+        <input type="checkbox" name="remember" style="width:auto;">
+        Remember me
+      </label>
+
+      <button type="submit" class="btn btn-primary btn-block">Log in</button>
+    </form>
+
+    <p class="form-footer-link">New to Rentora? <a href="{{ url_for('auth.register') }}">Create an account</a></p>
+  </div>
+</div>
+{% endblock %}

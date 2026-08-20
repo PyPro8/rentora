@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Register — Rentora{% endblock %}
+
+{% block content %}
+<div class="form-page">
+  <div class="form-card">
+    <h1>Create your account</h1>
+    <p class="lead">Join Rentora to find or list rental properties.</p>
+
+    <form method="POST" action="{{ url_for('auth.register') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-group">
+        <label>I am a...</label>
+        <div class="role-picker">
+          <label class="role-option {{ 'checked' if request.args.get('type') != 'lister' else '' }}">
+            <input type="radio" name="account_type" value="seeker" {{ 'checked' if request.args.get('type') != 'lister' else '' }}>
+            <strong>Seeker</strong>
+            <span>Looking for a property</span>
+          </label>
+          <label class="role-option {{ 'checked' if request.args.get('type') == 'lister' else '' }}">
+            <input type="radio" name="account_type" value="lister" {{ 'checked' if request.args.get('type') == 'lister' else '' }}>
+            <strong>Lister</strong>
+            <span>Listing a property</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="full_name">Full name</label>
+        <input type="text" id="full_name" name="full_name" value="{{ form_data.get('full_name', '') }}" required>
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" value="{{ form_data.get('email', '') }}" required>
+      </div>
+
+      <div class="form-group">
+        <label for="phone">Phone number (WhatsApp)</label>
+        <input type="tel" id="phone" name="phone" value="{{ form_data.get('phone', '') }}" placeholder="e.g. 08012345678" required>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" required minlength="6">
+        </div>
+        <div class="form-group">
+          <label for="confirm_password">Confirm password</label>
+          <input type="password" id="confirm_password" name="confirm_password" required minlength="6">
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">Create account</button>
+    </form>
+
+    <p class="form-footer-link">Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+  </div>
+</div>
+{% endblock %}

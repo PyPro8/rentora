@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Lister Dashboard — Rentora{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="dash-header" style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:16px;">
+    <div>
+      <h1>Welcome back, {{ current_user.full_name.split(' ')[0] }}</h1>
+      <p>Manage your property listings.</p>
+    </div>
+    <a href="{{ url_for('lister.add_property') }}" class="btn btn-primary">+ Add New Property</a>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat-card">
+      <div class="stat-value">{{ total }}</div>
+      <div class="stat-label">Total Listings</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">{{ available }}</div>
+      <div class="stat-label">Available</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">{{ rented }}</div>
+      <div class="stat-label">Rented</div>
+    </div>
+  </div>
+
+  {% if listings %}
+    <table class="listing-table">
+      <thead>
+        <tr>
+          <th>Property</th>
+          <th>Price</th>
+          <th>Status</th>
+          <th>Listed</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for property in listings %}
+          <tr>
+            <td>
+              <div class="listing-title-cell">
+                <div class="listing-row-thumb">
+                  {% if property.main_image %}
+                    <img src="{{ property.main_image if property.main_image.startswith('http') else url_for('static', filename=property.main_image) }}" alt="{{ property.title }}">
+                  {% else %}
+                    <img src="https://placehold.co/100x100/F1EAD9/55504A?text=%20" alt="">
+                  {% endif %}
+                </div>
+                <div>
+                  <strong>{{ property.title }}</strong><br>
+                  <span class="small-muted">{{ property.location }}</span>
+                </div>
+              </div>
+            </td>
+            <td>{{ property.price | price }}</td>
+            <td><span class="badge {{ 'badge-available' if property.status == 'Available' else 'badge-rented' }}">{{ property.status }}</span></td>
+            <td class="small-muted">{{ property.created_at.strftime('%d %b %Y') }}</td>
+            <td>
+              <div class="row-actions">
+                <a href="{{ url_for('main.property_detail', property_id=property.id) }}" class="btn btn-ghost btn-sm">View</a>
+                <a href="{{ url_for('lister.edit_property', property_id=property.id) }}" class="btn btn-ghost btn-sm">Edit</a>
+                <form method="POST" action="{{ url_for('lister.toggle_status', property_id=property.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-ghost btn-sm">
+                    {{ 'Mark as Rented' if property.status == 'Available' else 'Mark as Available' }}
+                  </button>
+                </form>
+                <form method="POST" action="{{ url_for('lister.delete_property', property_id=property.id) }}" onsubmit="return confirm('Delete this property? This cannot be undone.');">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <div class="empty-state">
+      <h3>You haven't listed any properties yet.</h3>
+      <p>Add your first property to start receiving WhatsApp inquiries from seekers.</p>
+      <a href="{{ url_for('lister.add_property') }}" class="btn btn-primary">List Your First Property</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

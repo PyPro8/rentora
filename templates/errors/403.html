@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Access Denied — Rentora{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="error-page">
+    <span class="code">403</span>
+    <h1>You don't have access to this page.</h1>
+    <p>This area is restricted. If you think this is a mistake, try logging in with the correct account.</p>
+    <a href="{{ url_for('main.index') }}" class="btn btn-primary">Back to Homepage</a>
+  </div>
+</div>
+{% endblock %}

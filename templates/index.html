@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+{% from "_property_card.html" import property_card %}
+
+{% block content %}
+
+<section class="hero">
+  <div class="container">
+    <div class="hero-inner-wrap">
+      <div class="hero-copy">
+        <span class="hero-eyebrow">Rentora · Rentals across Nigeria</span>
+        <h1>Find a place you'll <em>love</em> to call home.</h1>
+        <p class="hero-sub">Discover rental properties, compare prices, explore locations, and contact property listers directly.</p>
+      </div>
+
+      <div class="hero-media">
+        <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80" alt="A modern home available to rent">
+        <div class="hero-media-badge">
+          <span class="dot"></span>
+          <div>
+            <strong>Available now</strong>
+            <span>New listings added daily</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <form class="search-panel" action="{{ url_for('main.properties') }}" method="GET">
+      <div class="search-grid">
+        <div class="field">
+          <label for="location">Location</label>
+          <input type="text" id="location" name="location" placeholder="e.g. Uyo, Lekki, Gwarinpa">
+        </div>
+        <div class="field">
+          <label for="min_price">Min price</label>
+          <input type="number" id="min_price" name="min_price" placeholder="₦0" min="0">
+        </div>
+        <div class="field">
+          <label for="max_price">Max price</label>
+          <input type="number" id="max_price" name="max_price" placeholder="Any" min="0">
+        </div>
+        <div class="field">
+          <label for="property_type">Property type</label>
+          <select id="property_type" name="property_type">
+            <option value="">Any type</option>
+            {% for type in property_types %}
+              <option value="{{ type }}">{{ type }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Search Properties</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h2>Featured Properties</h2>
+        <p>Hand-picked homes currently available to rent.</p>
+      </div>
+      <a href="{{ url_for('main.properties') }}" class="link-more">Browse all properties →</a>
+    </div>
+
+    {% if featured %}
+      <div class="property-grid">
+        {% for property in featured %}
+          {{ property_card(property, favorite_ids) }}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3>No properties found</h3>
+        <p>Try adjusting your search filters.</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h2>Recently Listed</h2>
+        <p>Fresh on the market — the newest available properties.</p>
+      </div>
+    </div>
+
+    {% if recent %}
+      <div class="property-grid">
+        {% for property in recent[:6] %}
+          {{ property_card(property, favorite_ids) }}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3>No properties found</h3>
+        <p>Try adjusting your search filters.</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h2>Popular Locations</h2>
+        <p>Browse properties by where you want to live.</p>
+      </div>
+    </div>
+
+    {% if locations %}
+      <div class="location-grid">
+        {% for location, count in locations %}
+          <a href="{{ url_for('main.properties', location=location) }}" class="location-card">
+            <div>
+              <h3>{{ location }}</h3>
+              <span>{{ count }} propert{{ 'y' if count == 1 else 'ies' }}</span>
+            </div>
+            <span class="location-arrow">→</span>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3>No locations yet</h3>
+        <p>Once properties are listed, popular locations will appear here.</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h2>How Rentora Works</h2>
+        <p>Three simple steps from search to move-in.</p>
+      </div>
+    </div>
+
+    <div class="steps">
+      <div class="step">
+        <span class="step-index">01</span>
+        <h3>Search</h3>
+        <p>Find properties based on your location and budget.</p>
+      </div>
+      <div class="step">
+        <span class="step-index">02</span>
+        <h3>Explore</h3>
+        <p>View photos, videos, prices, and property information.</p>
+      </div>
+      <div class="step">
+        <span class="step-index">03</span>
+        <h3>Contact</h3>
+        <p>Contact the lister directly through WhatsApp.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="cta-banner">
+      <h2>Have a property to rent?</h2>
+      <p>List it on Rentora and start receiving WhatsApp inquiries from real seekers.</p>
+      {% if current_user.is_authenticated and current_user.is_lister %}
+        <a href="{{ url_for('lister.add_property') }}" class="btn btn-primary">List a Property</a>
+      {% else %}
+        <a href="{{ url_for('auth.register') }}" class="btn btn-primary">List a Property</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+{% endblock %}
