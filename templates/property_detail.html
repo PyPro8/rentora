@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}{{ property.title }} — Rentora{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top:36px; padding-bottom:70px;">
+
+  <div class="detail-layout">
+    <div>
+      <div class="gallery-main" id="galleryMain">
+        {% if property.images %}
+          {% set first = property.images[0] %}
+          <img src="{{ first.image_url if first.image_url.startswith('http') else url_for('static', filename=first.image_url) }}" alt="{{ property.title }}">
+        {% else %}
+          <img src="https://placehold.co/900x675/F1EAD9/55504A?text=No+Image" alt="{{ property.title }}">
+        {% endif %}
+      </div>
+
+      {% if property.images|length > 1 %}
+        <div class="gallery-thumbs">
+          {% for image in property.images %}
+            {% set url = image.image_url if image.image_url.startswith('http') else url_for('static', filename=image.image_url) %}
+            <button type="button" data-full="{{ url }}" class="{{ 'active' if loop.first else '' }}">
+              <img src="{{ url }}" alt="{{ property.title }} photo {{ loop.index }}">
+            </button>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      {% if property.videos %}
+        <div class="detail-video">
+          <video controls preload="metadata">
+            <source src="{{ property.videos[0].video_url if property.videos[0].video_url.startswith('http') else url_for('static', filename=property.videos[0].video_url) }}">
+            Your browser does not support embedded video.
+          </video>
+        </div>
+      {% endif %}
+
+      <h1 class="detail-title mt-40">{{ property.title }}</h1>
+      <p class="detail-location">📍 {{ property.location }}</p>
+
+      <div class="spec-row">
+        <div class="spec-item"><strong>{{ property.bedrooms }}</strong>Bedrooms</div>
+        <div class="spec-item"><strong>{{ property.bathrooms }}</strong>Bathrooms</div>
+        <div class="spec-item"><strong>{{ property.property_type }}</strong>Type</div>
+        <div class="spec-item"><strong>{{ property.status }}</strong>Availability</div>
+      </div>
+
+      <h3 style="font-size:1.1rem; margin-bottom:10px;">Description</h3>
+      <p class="detail-desc">{{ property.description }}</p>
+
+      <p class="small-muted">Listed on {{ property.created_at.strftime('%d %B %Y') }}</p>
+    </div>
+
+    <div>
+      <div class="sidebar-card">
+        <div class="detail-price">{{ property.price | price }} <span>/ year</span></div>
+
+        <a href="{{ whatsapp_link }}" target="_blank" rel="noopener" class="btn btn-whatsapp">💬 Contact Lister on WhatsApp</a>
+
+        {% if current_user.is_authenticated and current_user.is_seeker %}
+          <form method="POST" action="{{ url_for('main.toggle_favorite', property_id=property.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="next" value="{{ request.full_path }}">
+            <button type="submit" class="btn btn-outline btn-block">
+              {{ '♥ Saved' if is_favorited else '♡ Save Property' }}
+            </button>
+          </form>
+        {% elif not current_user.is_authenticated %}
+          <a href="{{ url_for('auth.login') }}" class="btn btn-outline btn-block">♡ Save Property</a>
+        {% endif %}
+
+        {% if current_user.is_authenticated %}
+          <button type="button" id="reportToggle" class="btn btn-ghost btn-block" style="margin-top:4px;">⚑ Report Listing</button>
+
+          <div class="report-form" id="reportForm" style="display:none;">
+            <form method="POST" action="{{ url_for('main.report_listing', property_id=property.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <select name="reason" required>
+                <option value="">Select a reason</option>
+                {% for reason in report_reasons %}
+                  <option value="{{ reason }}">{{ reason }}</option>
+                {% endfor %}
+              </select>
+              <textarea name="details" rows="3" placeholder="Additional details (optional)"></textarea>
+              <button type="submit" class="btn btn-danger btn-block btn-sm">Submit Report</button>
+            </form>
+          </div>
+        {% endif %}
+
+        <p class="small-muted" style="margin-top:16px;">Listed by {{ property.lister.full_name }}</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

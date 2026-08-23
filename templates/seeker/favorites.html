@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "_property_card.html" import property_card %}
+{% block title %}My Favorites — Rentora{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top:36px;">
+  <div class="dash-header" style="padding-top:0;">
+    <h1>My Favorites</h1>
+    <p>Properties you've saved for later.</p>
+  </div>
+
+  {% if favorites %}
+    <div class="property-grid">
+      {% for favorite in favorites %}
+        {{ property_card(favorite.property, [favorite.property_id]) }}
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <h3>You haven't saved any properties yet.</h3>
+      <p>Start exploring properties and save the ones you like.</p>
+      <a href="{{ url_for('main.properties') }}" class="btn btn-primary">Browse Properties</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

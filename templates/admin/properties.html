@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Manage Properties — Rentora{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="dash-header" style="padding-top:36px;">
+    <h1>Manage Properties</h1>
+    <p>{{ properties|length }} listings on the platform.</p>
+  </div>
+
+  {% if properties %}
+    <table class="listing-table">
+      <thead>
+        <tr>
+          <th>Property</th>
+          <th>Lister</th>
+          <th>Price</th>
+          <th>Status</th>
+          <th>Listed</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for property in properties %}
+          <tr>
+            <td>
+              <div class="listing-title-cell">
+                <div class="listing-row-thumb">
+                  {% if property.main_image %}
+                    <img src="{{ property.main_image if property.main_image.startswith('http') else url_for('static', filename=property.main_image) }}" alt="{{ property.title }}">
+                  {% else %}
+                    <img src="https://placehold.co/100x100/F1EAD9/55504A?text=%20" alt="">
+                  {% endif %}
+                </div>
+                <div>
+                  <strong>{{ property.title }}</strong><br>
+                  <span class="small-muted">{{ property.location }}</span>
+                </div>
+              </div>
+            </td>
+            <td>{{ property.lister.full_name }}</td>
+            <td>{{ property.price | price }}</td>
+            <td><span class="badge {{ 'badge-available' if property.status == 'Available' else 'badge-rented' }}">{{ property.status }}</span></td>
+            <td class="small-muted">{{ property.created_at.strftime('%d %b %Y') }}</td>
+            <td>
+              <div class="row-actions">
+                <a href="{{ url_for('main.property_detail', property_id=property.id) }}" class="btn btn-ghost btn-sm">View</a>
+                <form method="POST" action="{{ url_for('admin.delete_property', property_id=property.id) }}" onsubmit="return confirm('Delete this property permanently?');">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <div class="empty-state"><h3>No properties found</h3></div>
+  {% endif %}
+</div>
+{% endblock %}

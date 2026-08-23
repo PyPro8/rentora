@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — Rentora{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="dash-header">
+    <h1>Admin Dashboard</h1>
+    <p>Platform overview and moderation tools.</p>
+  </div>
+
+  <div class="section-head">
+    <div><h2>Overview</h2></div>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat-card"><div class="stat-value">{{ total_users }}</div><div class="stat-label">Total Users</div></div>
+    <div class="stat-card"><div class="stat-value">{{ total_seekers }}</div><div class="stat-label">Seekers</div></div>
+    <div class="stat-card"><div class="stat-value">{{ total_listers }}</div><div class="stat-label">Listers</div></div>
+    <div class="stat-card"><div class="stat-value">{{ total_properties }}</div><div class="stat-label">Total Properties</div></div>
+    <div class="stat-card"><div class="stat-value">{{ available_properties }}</div><div class="stat-label">Available</div></div>
+    <div class="stat-card"><div class="stat-value">{{ rented_properties }}</div><div class="stat-label">Rented</div></div>
+  </div>
+
+  <div class="section-head">
+    <div><h2>Quick Links</h2></div>
+  </div>
+
+  <div class="stat-grid">
+    <a href="{{ url_for('admin.users') }}" class="stat-card" style="text-decoration:none;">
+      <div class="stat-value" style="font-size:1.1rem;">Manage Users →</div>
+      <div class="stat-label">View, suspend, reactivate</div>
+    </a>
+    <a href="{{ url_for('admin.properties') }}" class="stat-card" style="text-decoration:none;">
+      <div class="stat-value" style="font-size:1.1rem;">Manage Properties →</div>
+      <div class="stat-label">View and remove listings</div>
+    </a>
+    <a href="{{ url_for('admin.reports') }}" class="stat-card" style="text-decoration:none;">
+      <div class="stat-value" style="font-size:1.1rem;">Reports ({{ open_reports }} open) →</div>
+      <div class="stat-label">Review flagged listings</div>
+    </a>
+  </div>
+</div>
+{% endblock %}

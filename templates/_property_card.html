@@ -1,0 +1,42 @@
+{% macro property_card(property, favorite_ids=None) %}
+<div class="property-card">
+  <div class="property-media">
+    {% if property.main_image %}
+      {% if property.main_image.startswith('http') %}
+        <img src="{{ property.main_image }}" alt="{{ property.title }}" loading="lazy">
+      {% else %}
+        <img src="{{ url_for('static', filename=property.main_image) }}" alt="{{ property.title }}" loading="lazy">
+      {% endif %}
+    {% else %}
+      <img src="https://placehold.co/800x600/F1EAD9/55504A?text=No+Image" alt="{{ property.title }}" loading="lazy">
+    {% endif %}
+
+    <span class="property-status-badge {{ 'rented' if property.status == 'Rented' else '' }}">{{ property.status }}</span>
+
+    {% if current_user.is_authenticated and current_user.is_seeker %}
+      <form method="POST" action="{{ url_for('main.toggle_favorite', property_id=property.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="next" value="{{ request.full_path }}">
+        <button type="submit" class="fav-btn {{ 'active' if favorite_ids and property.id in favorite_ids else '' }}" aria-label="Save property" title="Save property">&#9825;</button>
+      </form>
+    {% elif not current_user.is_authenticated %}
+      <a href="{{ url_for('auth.login') }}" class="fav-btn" aria-label="Log in to save" title="Log in to save">&#9825;</a>
+    {% endif %}
+
+    <span class="key-tag">{{ property.price | price }}/yr</span>
+  </div>
+
+  <div class="property-body">
+    <span class="property-type-tag">{{ property.property_type }}</span>
+    <h3 class="property-title">{{ property.title }}</h3>
+    <p class="property-location">📍 {{ property.location }}</p>
+    <div class="property-meta">
+      <span>{{ property.bedrooms }} bed</span>
+      <span>{{ property.bathrooms }} bath</span>
+    </div>
+    <div class="property-actions">
+      <a href="{{ url_for('main.property_detail', property_id=property.id) }}" class="btn btn-outline btn-block btn-sm">View Property</a>
+    </div>
+  </div>
+</div>
+{% endmacro %}

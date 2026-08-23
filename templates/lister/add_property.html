@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}List a Property — Rentora{% endblock %}
+
+{% block content %}
+<div class="form-page wide">
+  <div class="form-card">
+    <h1>List a Property</h1>
+    <p class="lead">Fill in the details below. Seekers will contact you directly on WhatsApp.</p>
+
+    <form method="POST" action="{{ url_for('lister.add_property') }}" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-group">
+        <label for="title">Property title</label>
+        <input type="text" id="title" name="title" value="{{ form_data.get('title', '') }}" placeholder="e.g. Modern 2-Bedroom Flat in Uyo" required>
+      </div>
+
+      <div class="form-group">
+        <label for="description">Description</label>
+        <textarea id="description" name="description" placeholder="Describe the property, amenities, and neighborhood..." required>{{ form_data.get('description', '') }}</textarea>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="property_type">Property type</label>
+          <select id="property_type" name="property_type" required>
+            <option value="">Select type</option>
+            {% for type in property_types %}
+              <option value="{{ type }}" {{ 'selected' if form_data.get('property_type') == type else '' }}>{{ type }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="location">Location</label>
+          <input type="text" id="location" name="location" value="{{ form_data.get('location', '') }}" placeholder="e.g. Uyo, Akwa Ibom" required>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="price">Price (₦ / year)</label>
+          <input type="number" id="price" name="price" value="{{ form_data.get('price', '') }}" min="1" step="1" required>
+        </div>
+        <div class="form-group"></div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="bedrooms">Bedrooms</label>
+          <input type="number" id="bedrooms" name="bedrooms" value="{{ form_data.get('bedrooms', '') }}" min="0" required>
+        </div>
+        <div class="form-group">
+          <label for="bathrooms">Bathrooms</label>
+          <input type="number" id="bathrooms" name="bathrooms" value="{{ form_data.get('bathrooms', '') }}" min="0" required>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Property images</label>
+        <label class="upload-drop" for="imagesInput">
+          <input type="file" id="imagesInput" name="images" accept=".jpg,.jpeg,.png,.webp" multiple>
+          <p><strong>Click to upload images</strong><br>JPG, PNG or WEBP — at least 1 required, up to 10</p>
+        </label>
+        <div class="preview-grid" id="previewGrid"></div>
+      </div>
+
+      <div class="form-group">
+        <label>Property video (optional)</label>
+        <label class="upload-drop" for="videoInput">
+          <input type="file" id="videoInput" name="video" accept=".mp4,.webm">
+          <p><strong>Click to upload a video</strong><br>MP4 or WEBM</p>
+        </label>
+        <p class="form-hint" id="videoFileName">No video selected</p>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">Publish Property</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

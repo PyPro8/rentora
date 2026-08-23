@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Page Not Found — Rentora{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="error-page">
+    <span class="code">404</span>
+    <h1>This page doesn't exist.</h1>
+    <p>The page you're looking for may have been moved or removed.</p>
+    <a href="{{ url_for('main.index') }}" class="btn btn-primary">Back to Homepage</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Manage Users — Rentora{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="dash-header" style="padding-top:36px;">
+    <h1>Manage Users</h1>
+    <p>{{ users|length }} registered users.</p>
+  </div>
+
+  {% if users %}
+    <table class="listing-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Phone</th>
+          <th>Role</th>
+          <th>Status</th>
+          <th>Joined</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for user in users %}
+          <tr>
+            <td><strong>{{ user.full_name }}</strong></td>
+            <td>{{ user.email }}</td>
+            <td>{{ user.phone }}</td>
+            <td><span class="badge badge-role">{{ user.role }}</span></td>
+            <td>
+              {% if user.is_active_account %}
+                <span class="badge badge-available">Active</span>
+              {% else %}
+                <span class="badge badge-suspended">Suspended</span>
+              {% endif %}
+            </td>
+            <td class="small-muted">{{ user.created_at.strftime('%d %b %Y') }}</td>
+            <td>
+              {% if user.id != current_user.id %}
+                <div class="row-actions">
+                  {% if user.is_active_account %}
+                    <form method="POST" action="{{ url_for('admin.suspend_user', user_id=user.id) }}">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <button type="submit" class="btn btn-danger btn-sm">Suspend</button>
+                    </form>
+                  {% else %}
+                    <form method="POST" action="{{ url_for('admin.reactivate_user', user_id=user.id) }}">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <button type="submit" class="btn btn-ghost btn-sm">Reactivate</button>
+                    </form>
+                  {% endif %}
+                </div>
+              {% else %}
+                <span class="small-muted">You</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <div class="empty-state"><h3>No users found</h3></div>
+  {% endif %}
+</div>
+{% endblock %}
